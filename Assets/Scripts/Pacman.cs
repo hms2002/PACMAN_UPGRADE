@@ -35,6 +35,8 @@ public class Pacman : MonoBehaviour
         // Rotate pacman to face the movement direction
         float angle = Mathf.Atan2(movement.direction.y, movement.direction.x);
         transform.rotation = Quaternion.AngleAxis(angle * Mathf.Rad2Deg, Vector3.forward);
+        // Star buff Update
+        UpdateStarBuff();
     }
 
     public void ResetState()
@@ -45,6 +47,7 @@ public class Pacman : MonoBehaviour
         deathSequence.enabled = false;
         movement.ResetState();
         gameObject.SetActive(true);
+        ResetStarBUff();
     }
 
     public void DeathSequence()
@@ -57,4 +60,50 @@ public class Pacman : MonoBehaviour
         deathSequence.Restart();
     }
 
+    bool    isStarBuffOn = false;
+    float   curStarBuffRatio = 0;
+    float   curStarBuffRemainTime = 0;
+    private void UpdateStarBuff()
+    {
+        if (isStarBuffOn == false) return;
+        curStarBuffRemainTime -= Time.deltaTime;
+        if(curStarBuffRemainTime < 0 )
+        {
+            ResetStarBUff();
+        }
+    }
+    public void SpeedUp_Star(float ratio, float duration)
+    {
+        if (isStarBuffOn)
+        {
+            movement.baseSpeedMultiplier -= curStarBuffRatio;
+        }
+        // Buff Override
+        isStarBuffOn = true;
+        curStarBuffRatio = ratio;
+        curStarBuffRemainTime = duration;
+        movement.baseSpeedMultiplier += curStarBuffRatio;
+        SetPacmanOutlineEnabled(true);
+    }
+    public void ResetStarBUff()
+    {
+        if (isStarBuffOn)
+        {
+            movement.baseSpeedMultiplier -= curStarBuffRatio;
+            isStarBuffOn = false;
+        }
+        curStarBuffRatio = 0;
+        curStarBuffRemainTime = 0;
+        SetPacmanOutlineEnabled(false);
+    }
+
+    static readonly int OutlineEnabledId = Shader.PropertyToID("_OutlineEnabled");
+
+    [SerializeField] private Material pacmanOutlineMat; // 인스펙터에 넣기
+
+    public void SetPacmanOutlineEnabled(bool enabled)
+    {
+        if (!pacmanOutlineMat) return;
+        pacmanOutlineMat.SetFloat(OutlineEnabledId, enabled ? 1f : 0f);
+    }
 }

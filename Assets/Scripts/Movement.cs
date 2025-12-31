@@ -1,10 +1,12 @@
+using System;
 using UnityEngine;
 
 [RequireComponent(typeof(Rigidbody2D))]
 public class Movement : MonoBehaviour
 {
-    public float speed = 8f;
-    public float speedMultiplier = 1f;
+    public float baseSpeed = 8f;
+    public float baseSpeedMultiplier = 1f;
+    bool speedBuffOn_Star = false;
     public Vector2 initialDirection;
     public LayerMask obstacleLayer;
 
@@ -26,7 +28,7 @@ public class Movement : MonoBehaviour
 
     public void ResetState()
     {
-        speedMultiplier = 1f;
+        baseSpeedMultiplier = 1f;
         direction = initialDirection;
         nextDirection = Vector2.zero;
         transform.position = startingPosition;
@@ -46,7 +48,7 @@ public class Movement : MonoBehaviour
     private void FixedUpdate()
     {
         Vector2 position = rb.position;
-        Vector2 translation = speed * speedMultiplier * Time.fixedDeltaTime * direction;
+        Vector2 translation = baseSpeed * baseSpeedMultiplier * Time.fixedDeltaTime * direction;
 
         rb.MovePosition(position + translation);
     }
@@ -73,5 +75,4 @@ public class Movement : MonoBehaviour
         RaycastHit2D hit = Physics2D.BoxCast(transform.position, Vector2.one * 0.75f, 0f, direction, 1.5f, obstacleLayer);
         return hit.collider != null;
     }
-
 }

@@ -56,13 +56,13 @@ public class GhostFrightened : GhostBehavior
     private void OnEnable()
     {
         blue.GetComponent<AnimatedSprite>().Restart();
-        ghost.movement.speedMultiplier = 0.5f;
+        ghost.movement.baseSpeedMultiplier = 0.5f;
         eaten = false;
     }
 
     private void OnDisable()
     {
-        ghost.movement.speedMultiplier = 1f;
+        ghost.movement.baseSpeedMultiplier = 1f;
         eaten = false;
     }
 

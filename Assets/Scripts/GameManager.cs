@@ -1,3 +1,6 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -12,11 +15,19 @@ public class GameManager : MonoBehaviour
     [SerializeField] private Text gameOverText;
     [SerializeField] private Text scoreText;
     [SerializeField] private Text livesText;
+    [SerializeField] private GameObject starObject;
+    List<Star> stars = new List<Star>();
+    const int MAX_SPAWNED_STAR = 3;
 
     public int score { get; private set; } = 0;
     public int lives { get; private set; } = 3;
 
     private int ghostMultiplier = 1;
+
+    // About Star Buff
+    bool isStarBuffOn = false;
+    float curStarBuffRatio = 0;
+    float curStarBuffRemainTime = 0;
 
     private void Awake()
     {
@@ -25,6 +36,7 @@ public class GameManager : MonoBehaviour
         } else {
             Instance = this;
         }
+        MakeStarInstance();
     }
 
     private void OnDestroy()
@@ -62,6 +74,8 @@ public class GameManager : MonoBehaviour
         }
 
         ResetState();
+        ResetStarBuff();
+        ResetStars();
     }
 
     private void ResetState()
@@ -84,7 +98,7 @@ public class GameManager : MonoBehaviour
         pacman.gameObject.SetActive(false);
     }
 
-    private void SetLives(int lives)
+    public void SetLives(int lives)
     {
         this.lives = lives;
         livesText.text = "x" + lives.ToString();
@@ -115,13 +129,42 @@ public class GameManager : MonoBehaviour
         SetScore(score + points);
 
         ghostMultiplier++;
+
+        if(UnityEngine.Random.Range(0, 100) < 35) 
+            StartCoroutine("ISpawnStarWithDelay", ghost.transform.position);
+    }
+
+    private void ResetStars()
+    {
+        foreach (Star star in stars)
+        {
+            star.gameObject.SetActive(false);
+        }
+    }
+    private void SpawnStar(Vector3 position)
+    {
+        foreach(Star star in stars)
+        {
+            if (star.gameObject.activeSelf == false)
+            {
+                star.gameObject.SetActive(true);
+                star.transform.position = position;
+                break;
+            }
+        }
+    }
+    IEnumerator ISpawnStarWithDelay(Vector3 spawnPos)
+    {
+        yield return new WaitForSeconds(1f);
+        SpawnStar(spawnPos);
     }
 
     public void PelletEaten(Pellet pellet)
     {
         pellet.gameObject.SetActive(false);
-
-        SetScore(score + pellet.points);
+        // Calc Star Buff Bonus 
+        int finalPoint = pellet.points + (int)(pellet.points * curStarBuffRatio);
+        SetScore(score + finalPoint);
 
         if (!HasRemainingPellets())
         {
@@ -158,4 +201,47 @@ public class GameManager : MonoBehaviour
         ghostMultiplier = 1;
     }
 
+
+    private void UpdateStarBuff()
+    {
+        if (isStarBuffOn == false) return;
+        curStarBuffRemainTime -= Time.deltaTime;
+        if (curStarBuffRemainTime < 0)
+        {
+            ResetStarBuff();
+        }
+    }
+
+    internal void ScoreBuff_Star(float ratio, float duration)
+    {
+        // Buff Override
+        isStarBuffOn = true;
+        curStarBuffRatio = ratio;
+        curStarBuffRemainTime = duration;
+        SetPelletOutlineEnabled(true);
+    }
+
+    internal void ResetStarBuff()
+    {
+        isStarBuffOn = false;
+        curStarBuffRatio = 0;
+        curStarBuffRemainTime = 0;
+        SetPelletOutlineEnabled(false);
+    }
+
+    static readonly int OutlineEnabledId = Shader.PropertyToID("_OutlineEnabled");
+
+    [SerializeField] private Material pelletOutlineMat; // 인스펙터에 넣기
+
+    public void SetPelletOutlineEnabled(bool enabled)
+    {
+        if (!pelletOutlineMat) return;
+        pelletOutlineMat.SetFloat(OutlineEnabledId, enabled ? 1f : 0f);
+    }
+
+    void MakeStarInstance()
+    {
+        for (int i = 0; i < MAX_SPAWNED_STAR; i++)
+            stars.Add(Instantiate<GameObject>(starObject).GetComponent<Star>().Init());
+    }
 }
