@@ -31,7 +31,7 @@ public class GhostFrightened : GhostBehavior
         white.enabled = false;
     }
 
-    private void Eaten()
+    public void Eaten()
     {
         eaten = true;
         ghost.SetPosition(ghost.home.inside.position);
@@ -69,7 +69,8 @@ public class GhostFrightened : GhostBehavior
     private void OnTriggerEnter2D(Collider2D other)
     {
         Node node = other.GetComponent<Node>();
-
+        if (node?.availableDirections.Count == 0)
+            return;
         if (node != null && enabled)
         {
             Vector2 direction = Vector2.zero;

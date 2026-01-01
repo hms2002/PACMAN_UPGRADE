@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 7692176710670956182}
   - component: {fileID: 8843697872761338327}
   - component: {fileID: 297424313431299187}
+  - component: {fileID: -6752635468715312148}
   m_Layer: 0
   m_Name: SpeedPotion
   m_TagString: Untagged
@@ -130,3 +131,16 @@ BoxCollider2D:
   serializedVersion: 2
   m_Size: {x: 1.024, y: 1.024}
   m_EdgeRadius: 0
+--- !u!114 &-6752635468715312148
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 494029929024581811}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 25ec277ce5543f2468115a68aa071ebd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  type: 2

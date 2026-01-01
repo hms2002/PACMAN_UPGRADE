@@ -10,7 +10,8 @@ public class GhostScatter : GhostBehavior
     private void OnTriggerEnter2D(Collider2D other)
     {
         Node node = other.GetComponent<Node>();
-
+        if (node?.availableDirections.Count == 0)
+            return;
         // Do nothing while the ghost is frightened
         if (node != null && enabled && !ghost.frightened.enabled)
         {

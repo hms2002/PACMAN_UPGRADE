@@ -1,5 +1,12 @@
+using System;
 using UnityEngine;
-
+using UnityEngine.Tilemaps;
+public enum ItemType
+{
+    None,
+    Bomb,
+    SpeedPotion
+}
 [RequireComponent(typeof(Movement))]
 public class Pacman : MonoBehaviour
 {
@@ -9,6 +16,17 @@ public class Pacman : MonoBehaviour
     private CircleCollider2D circleCollider;
     private Movement movement;
 
+    private ItemType curItemT;
+    public ItemType CurItemT => curItemT;
+    public Action<ItemType> OnItemTypeChange;
+
+    // For Place Bomb
+    [SerializeField] Tilemap wallTilemap;
+    [SerializeField] Tilemap nodesTilemap;
+    [SerializeField] GameObject bombObj; // Explosion Bomb Obj
+
+    // pacman life(Bomb)
+    int bomblife = 2;
     private void Awake()
     {
         spriteRenderer = GetComponent<SpriteRenderer>();
@@ -37,6 +55,12 @@ public class Pacman : MonoBehaviour
         transform.rotation = Quaternion.AngleAxis(angle * Mathf.Rad2Deg, Vector3.forward);
         // Star buff Update
         UpdateStarBuff();
+        UpdateSpeedPotionBuff();
+
+        if(Input.GetKeyDown(KeyCode.F))
+        {
+            UseItem();
+        }
     }
 
     public void ResetState()
@@ -48,6 +72,8 @@ public class Pacman : MonoBehaviour
         movement.ResetState();
         gameObject.SetActive(true);
         ResetStarBUff();
+        ResetSpeedPotionBUff();
+        bomblife = 2;
     }
 
     public void DeathSequence()
@@ -60,14 +86,14 @@ public class Pacman : MonoBehaviour
         deathSequence.Restart();
     }
 
-    bool    isStarBuffOn = false;
-    float   curStarBuffRatio = 0;
-    float   curStarBuffRemainTime = 0;
+    bool isStarBuffOn = false;
+    float curStarBuffRatio = 0;
+    float curStarBuffRemainTime = 0;
     private void UpdateStarBuff()
     {
         if (isStarBuffOn == false) return;
         curStarBuffRemainTime -= Time.deltaTime;
-        if(curStarBuffRemainTime < 0 )
+        if (curStarBuffRemainTime < 0)
         {
             ResetStarBUff();
         }
@@ -105,5 +131,85 @@ public class Pacman : MonoBehaviour
     {
         if (!pacmanOutlineMat) return;
         pacmanOutlineMat.SetFloat(OutlineEnabledId, enabled ? 1f : 0f);
+    }
+
+    public void ResetItem()
+    {
+        curItemT = ItemType.None;
+        OnItemTypeChange(curItemT);
+    }
+    public void PickUpItem(ItemType type)
+    {
+        curItemT = type;
+        OnItemTypeChange(curItemT);
+    }
+    public void UseItem()
+    {
+        switch (curItemT)
+        {
+            case ItemType.Bomb:
+                // 폭탄 설치
+                PlaceBomb();
+                break;
+            case ItemType.SpeedPotion:
+                // 이동속도 증가
+                if (isSpeedPotionBuffOn == true) return;
+                SpeedUp_SpeedPotion(0.5f, 5f);// X1.5f
+                break;
+        }
+        curItemT = ItemType.None;
+        OnItemTypeChange(curItemT);
+    }
+    private void PlaceBomb()
+    {
+        Vector3Int cellPosToPlace = wallTilemap.WorldToCell(transform.position);
+        Vector3 targetPos = wallTilemap.CellToWorld(cellPosToPlace);
+        GameObject bombPlacedObj = Instantiate(bombObj, targetPos, Quaternion.identity);
+        BombPlaced bombPlaced = bombPlacedObj.GetComponent<BombPlaced>();
+        bombPlaced.Init(wallTilemap, nodesTilemap);
+        bombPlaced.SwitchOn();
+    }
+
+    bool isSpeedPotionBuffOn = false;
+    float curSpeedPotionBuffRatio = 0;
+    float curSpeedPotionBuffRemainTime = 0;
+    private void UpdateSpeedPotionBuff()
+    {
+        if (isSpeedPotionBuffOn == false) return;
+        curSpeedPotionBuffRemainTime -= Time.deltaTime;
+        if (curSpeedPotionBuffRemainTime < 0)
+        {
+            ResetSpeedPotionBUff();
+        }
+    }
+    public void SpeedUp_SpeedPotion(float ratio, float duration)
+    {
+        if (isSpeedPotionBuffOn)
+        {
+            movement.baseSpeedMultiplier -= curSpeedPotionBuffRatio;
+        }
+        // Buff Override
+        isSpeedPotionBuffOn = true;
+        curSpeedPotionBuffRatio = ratio;
+        curSpeedPotionBuffRemainTime = duration;
+        movement.baseSpeedMultiplier += curSpeedPotionBuffRatio;
+        SetPacmanOutlineEnabled(true);
+    }
+    public void ResetSpeedPotionBUff()
+    {
+        if (isSpeedPotionBuffOn)
+        {
+            movement.baseSpeedMultiplier -= curSpeedPotionBuffRatio;
+            isSpeedPotionBuffOn = false;
+        }
+        curSpeedPotionBuffRatio = 0;
+        curSpeedPotionBuffRemainTime = 0;
+        SetPacmanOutlineEnabled(false);
+    }
+    public void BombDamaged()
+    {
+        bomblife--;
+        if (bomblife == 0)
+            GameManager.Instance.PacmanEaten();
     }
 }

@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -16,6 +17,8 @@ public class Node : MonoBehaviour
         CheckAvailableDirection(Vector2.down);
         CheckAvailableDirection(Vector2.left);
         CheckAvailableDirection(Vector2.right);
+
+        StartCoroutine("ReCheckDirection");
     }
 
     private void CheckAvailableDirection(Vector2 direction)
@@ -25,6 +28,26 @@ public class Node : MonoBehaviour
         // If no collider is hit then there is no obstacle in that direction
         if (hit.collider == null) {
             availableDirections.Add(direction);
+        }
+    }
+
+    IEnumerator ReCheckDirection()
+    {
+        while(true)
+        {
+            yield return new WaitForSeconds(0.5f);
+            availableDirections.Clear();
+
+            // We determine if the direction is available by box casting to see if
+            // we hit a wall. The direction is added to list if available.
+            CheckAvailableDirection(Vector2.up);
+            CheckAvailableDirection(Vector2.down);
+            CheckAvailableDirection(Vector2.left);
+            CheckAvailableDirection(Vector2.right);
+            if(availableDirections.Count == 4)
+            {
+                availableDirections.Clear();
+            }
         }
     }
 

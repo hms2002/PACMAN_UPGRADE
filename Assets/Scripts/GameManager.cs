@@ -16,6 +16,8 @@ public class GameManager : MonoBehaviour
     [SerializeField] private Text scoreText;
     [SerializeField] private Text livesText;
     [SerializeField] private GameObject starObject;
+    [SerializeField] private TilemapSnapshot[] tilemapSnamshot;
+    [SerializeField] private DropItemSpawner dropItemSpawner;
     List<Star> stars = new List<Star>();
     const int MAX_SPAWNED_STAR = 3;
 
@@ -76,6 +78,10 @@ public class GameManager : MonoBehaviour
         ResetState();
         ResetStarBuff();
         ResetStars();
+        foreach(TilemapSnapshot snapshot in tilemapSnamshot)
+            snapshot?.Restore();
+        dropItemSpawner.ResetSpawner();
+        dropItemSpawner.RunSpawner();
     }
 
     private void ResetState()
@@ -96,6 +102,7 @@ public class GameManager : MonoBehaviour
         }
 
         pacman.gameObject.SetActive(false);
+        dropItemSpawner.StopSpawner();
     }
 
     public void SetLives(int lives)

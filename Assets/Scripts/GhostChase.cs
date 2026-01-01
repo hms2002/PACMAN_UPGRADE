@@ -7,9 +7,31 @@ public class GhostChase : GhostBehavior
         ghost.scatter.Enable();
     }
 
+    float collisionTime = 0;
+    bool needRecheck = false;
+    CircleCollider2D collider2D;
+   
+    private void Update()
+    {
+        if(needRecheck && collisionTime + 0.1f < Time.time)
+        {
+            if(collider2D == null)
+                collider2D = GetComponent<CircleCollider2D>();
+            collider2D.enabled = false;
+            collider2D.enabled = true;
+        }
+    }
     private void OnTriggerEnter2D(Collider2D other)
     {
+        if (collisionTime + 0.1f > Time.time)
+        { 
+            needRecheck = true;
+            return; 
+        }
+        collisionTime = Time.time;
         Node node = other.GetComponent<Node>();
+        if (node?.availableDirections.Count == 0)
+            return;
 
         // Do nothing while the ghost is frightened
         if (node != null && enabled && !ghost.frightened.enabled)
@@ -31,7 +53,6 @@ public class GhostChase : GhostBehavior
                     minDistance = distance;
                 }
             }
-
             ghost.movement.SetDirection(direction);
         }
     }

@@ -9,6 +9,7 @@ public class Movement : MonoBehaviour
     bool speedBuffOn_Star = false;
     public Vector2 initialDirection;
     public LayerMask obstacleLayer;
+    public bool isGhost = true;
 
     public Rigidbody2D rb { get; private set; }
     public Vector2 direction { get; private set; }
@@ -73,6 +74,10 @@ public class Movement : MonoBehaviour
     {
         // If no collider is hit then there is no obstacle in that direction
         RaycastHit2D hit = Physics2D.BoxCast(transform.position, Vector2.one * 0.75f, 0f, direction, 1.5f, obstacleLayer);
+        if(isGhost == true && hit.collider == null)
+        {
+            hit = Physics2D.BoxCast(transform.position, Vector2.one * 0.75f, 0f, direction, 1.5f, 1<<LayerMask.NameToLayer("GhostObjetacle"));
+        }
         return hit.collider != null;
     }
 }
