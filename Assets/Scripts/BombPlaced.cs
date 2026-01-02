@@ -109,6 +109,6 @@ public class BombPlaced : MonoBehaviour
 
     private void Rendering()
     {
-        spriteRenderer.color = new Color(remainTime / bombTime, 0, 0);
+        spriteRenderer.color = new Color(1f - remainTime / bombTime, 0, 0);
     }
 }

@@ -210,6 +210,8 @@ public class Pacman : MonoBehaviour
     {
         bomblife--;
         if (bomblife == 0)
+        {
             GameManager.Instance.PacmanEaten();
+        }
     }
 }
